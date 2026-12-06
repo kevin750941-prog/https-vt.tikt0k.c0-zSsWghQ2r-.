@@ -1,0 +1,85 @@
+<script>
+  const AUDIO_FILE = '29886.mp4'; // Troca para o nome exato do ficheiro na mesma pasta, se for outro
+  const wrapper = document.getElementById('demon-wrapper');
+  const triggerLayer = document.getElementById('trigger-layer');
+
+  let audioCtx = null;
+  let audioBuffer = null;
+  let isLoading = false;
+  let isPlaying = false;
+
+  async function loadAudioOnly() {
+    if (audioBuffer || isLoading) return;
+    isLoading = true;
+
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+
+      const response = await fetch(AUDIO_FILE);
+      const arrayBuffer = await response.arrayBuffer();
+      audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+    } catch (e) {
+    } finally {
+      isLoading = false;
+    }
+  }
+
+  function playAmplifiedAudio() {
+    if (!audioCtx || !audioBuffer) return;
+
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+
+    if (isPlaying) return;
+    isPlaying = true;
+
+    const source = audioCtx.createBufferSource();
+    source.buffer = audioBuffer;
+    source.loop = true;
+
+    const gainNode = audioCtx.createGain();
+    gainNode.gain.value = 3.0; // Sobe para 3.5 se quiseres ainda mais forte ou baixa para 2.0 se distorcer
+
+    const compressor = audioCtx.createDynamicsCompressor();
+    compressor.threshold.value = -10;
+    compressor.knee.value = 12;
+    compressor.ratio.value = 8;
+    compressor.attack.value = 0.003;
+    compressor.release.value = 0.15;
+
+    source.connect(gainNode);
+    gainNode.connect(compressor);
+    compressor.connect(audioCtx.destination);
+
+    source.start(0);
+  }
+
+  function requestFullscreenSafe() {
+    const docEl = document.documentElement;
+    if (!document.fullscreenElement && docEl.requestFullscreen) {
+      docEl.requestFullscreen().catch(() => {});
+    }
+  }
+
+  async function activatePrank() {
+    if (document.body) document.body.classList.add('strobe');
+    if (wrapper) wrapper.classList.add('surge');
+    requestFullscreenSafe();
+
+    await loadAudioOnly();
+    playAmplifiedAudio();
+  }
+
+  window.addEventListener('load', () => {
+    loadAudioOnly();
+    activatePrank();
+  });
+
+  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+    if (triggerLayer) triggerLayer.addEventListener(evt, activatePrank, { passive: true });
+    document.addEventListener(evt, activatePrank, { passive: true });
+  });
+</script>
