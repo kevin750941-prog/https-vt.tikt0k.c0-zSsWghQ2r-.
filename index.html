@@ -17,57 +17,26 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #090000;
+      background-color: #000000;
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: system-ui, -apple-system, sans-serif;
     }
 
-    body.strobe {
-      animation: bgStrobe 0.14s infinite alternate;
-    }
-
-    @keyframes bgStrobe {
-      0%   { background-color: #090000; }
-      50%  { background-color: #450000; }
-      100% { background-color: #9e0000; }
-    }
-
     #demon-wrapper {
       position: relative;
-      width: min(72vw, 340px);
-      height: min(72vw, 340px);
+      width: min(70vw, 320px);
+      height: min(70vw, 320px);
       display: flex;
       align-items: center;
       justify-content: center;
-      filter: drop-shadow(0 0 28px rgba(255, 0, 0, 0.85));
-      transition: transform 0.08s ease-out;
-    }
-
-    #demon-wrapper.surge {
-      animation: demonSurge 0.18s infinite alternate;
-    }
-
-    @keyframes demonSurge {
-      0%   { transform: scale(1) rotate(-3deg); }
-      50%  { transform: scale(1.14) rotate(3deg); }
-      100% { transform: scale(1.07) rotate(-2deg); }
     }
 
     svg {
       width: 100%;
       height: 100%;
       overflow: visible;
-    }
-
-    .eye-glow {
-      animation: eyePulse 0.25s infinite alternate;
-    }
-
-    @keyframes eyePulse {
-      0%   { fill: #fff200; filter: drop-shadow(0 0 6px #ffae00); }
-      100% { fill: #ffffff; filter: drop-shadow(0 0 18px #ffffff); }
     }
 
     #trigger-layer {
@@ -86,22 +55,34 @@
 
   <div id="demon-wrapper">
     <svg viewBox="0 0 240 260" xmlns="http://www.w3.org/2000/svg">
-      <path d="M68 78 C42 52, 36 22, 54 6 C56 30, 68 48, 86 64 Z" fill="#b30000" stroke="#ff2a2a" stroke-width="3"/>
-      <path d="M172 78 C198 52, 204 22, 186 6 C184 30, 172 48, 154 64 Z" fill="#b30000" stroke="#ff2a2a" stroke-width="3"/>
-      <line x1="86" y1="62" x2="68" y2="34" stroke="#ff1a1a" stroke-width="6" stroke-linecap="round"/>
-      <line x1="154" y1="62" x2="172" y2="34" stroke="#ff1a1a" stroke-width="6" stroke-linecap="round"/>
-      <path d="M62 108 A58 54 0 0 1 178 108 Z" fill="#d90000" stroke="#ff3b3b" stroke-width="3"/>
-      <line x1="78" y1="84" x2="106" y2="94" stroke="#1a0000" stroke-width="6" stroke-linecap="round"/>
-      <line x1="162" y1="84" x2="134" y2="94" stroke="#1a0000" stroke-width="6" stroke-linecap="round"/>
-      <circle class="eye-glow" cx="94" cy="95" r="7.5"/>
-      <circle class="eye-glow" cx="146" cy="95" r="7.5"/>
-      <polygon points="88,103 98,98 108,104 120,97 132,104 142,98 152,103 142,107 120,103 98,107" fill="#1a0000"/>
-      <rect x="62" y="114" width="116" height="92" rx="14" fill="#c40000" stroke="#ff3b3b" stroke-width="3"/>
-      <rect x="30" y="116" width="24" height="74" rx="12" fill="#b80000" stroke="#ff3b3b" stroke-width="3"/>
-      <rect x="186" y="116" width="24" height="74" rx="12" fill="#b80000" stroke="#ff3b3b" stroke-width="3"/>
-      <rect x="82" y="204" width="24" height="44" rx="10" fill="#a80000" stroke="#ff3b3b" stroke-width="3"/>
-      <rect x="134" y="204" width="24" height="44" rx="10" fill="#a80000" stroke="#ff3b3b" stroke-width="3"/>
-      <path d="M178 182 Q216 184 222 152 L232 160 L216 140 L206 158 L214 154 Q208 174 178 172 Z" fill="#ff1a1a"/>
+      <!-- Apenas um chifre minimalista à direita -->
+      <path d="M164 70 L192 26 L180 76 Z" fill="#d90000" />
+
+      <!-- Antenas clássicas do Android -->
+      <line x1="86" y1="62" x2="68" y2="34" stroke="#d90000" stroke-width="6" stroke-linecap="round" />
+      <line x1="154" y1="62" x2="172" y2="34" stroke="#d90000" stroke-width="6" stroke-linecap="round" />
+
+      <!-- Cabeça do Android -->
+      <path d="M62 108 A58 54 0 0 1 178 108 Z" fill="#d90000" />
+
+      <!-- Olhos fixos -->
+      <circle cx="94" cy="88" r="6.5" fill="#000000" />
+      <circle cx="146" cy="88" r="6.5" fill="#000000" />
+
+      <!-- Corpo -->
+      <rect x="62" y="114" width="116" height="92" rx="14" fill="#d90000" />
+
+      <!-- Braço esquerdo -->
+      <rect x="30" y="116" width="24" height="74" rx="12" fill="#d90000" />
+
+      <!-- Braço direito -->
+      <rect x="186" y="116" width="24" height="74" rx="12" fill="#d90000" />
+
+      <!-- Perna esquerda -->
+      <rect x="82" y="204" width="24" height="44" rx="10" fill="#d90000" />
+
+      <!-- Perna direita -->
+      <rect x="134" y="204" width="24" height="44" rx="10" fill="#d90000" />
     </svg>
   </div>
 
@@ -110,7 +91,6 @@
   <audio id="som-prank" src="Recording_20261206_175118.mp4" preload="auto" loop></audio>
   <script>
     const audioEl = document.getElementById('som-prank');
-    const wrapper = document.getElementById('demon-wrapper');
     const triggerLayer = document.getElementById('trigger-layer');
 
     let audioCtx = null;
@@ -147,8 +127,6 @@
     }
 
     function disparar() {
-      if (document.body) document.body.classList.add('strobe');
-      if (wrapper) wrapper.classList.add('surge');
       requestFullscreenSafe();
 
       try {
